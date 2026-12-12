@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en-AU" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Under the Stars</title>
+<meta name="claude:search" content="A romantic Christmas lights date-night invitation website with a countdown, an itinerary of six light displays, a road-route map, a fairy-light progress tracker, star ratings, a playlist, a checklist and photo polaroids. Midnight navy and gold editorial design with falling snow and twinkling lights. Similar to a digital invitation or a trip itinerary microsite.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#080F1C">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* Palette: midnight #080F1C · gold #E8C77B · forest #173D32 · burgundy #742C3B · cream #F8F1E5 */
+:root{--bg:#080F1C;--bg2:#0E182B;--card:rgba(20,32,54,.72);--ink:#F8F1E5;--mute:#BFB6A6;--gold:#E8C77B;--gold2:#E8C77B;--green:#173D32;--wine:#742C3B;--line:rgba(232,199,123,.22);--glow:0 0 28px rgba(232,199,123,.35);--serif:"Cormorant Garamond",Georgia,serif;--sans:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+html[data-mode=light]{--bg:#F8F1E5;--bg2:#EFE4D0;--card:rgba(255,251,243,.9);--ink:#101A2C;--mute:#4E4A44;--gold:#9A6F1E;--gold2:#C9A24E;--line:rgba(116,44,59,.2);--glow:0 0 22px rgba(201,162,78,.35);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.05;margin:0}
+h2{font-size:clamp(34px,6vw,52px)}h2 em,h1 em{font-style:italic;color:var(--gold)}
+a{color:var(--gold)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+section{position:relative;padding:96px 0}
+.kicker{font-size:14px;color:var(--gold);font-weight:600;letter-spacing:.04em;margin-bottom:12px}
+.lede{color:var(--mute);font-size:17px;max-width:62ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;cursor:pointer;transition:background .25s,box-shadow .25s,transform .25s}
+.btn:hover{box-shadow:var(--glow);transform:translateY(-1px)}
+.btn.solid{background:var(--gold2);color:#1A1305;border-color:var(--gold2)}
+.btn.sm{min-height:40px;padding:0 16px;font-size:14px}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}.reveal.in{opacity:1;transform:none}
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:60;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(4) infinite}
+html[data-mode=light] .grain{opacity:.05}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+@keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.2)}50%{opacity:.35;filter:brightness(.7)}}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:var(--bg2);border:1px solid var(--line);color:var(--ink);padding:12px 18px;border-radius:14px;z-index:90;transition:.35s;max-width:90vw;box-shadow:0 10px 40px rgba(0,0,0,.35);font-size:15px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<!-- ============ NAV + FAIRY LIGHTS ============ -->
+<style>
+header.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.garland{position:absolute;left:0;right:0;bottom:-14px;height:18px;pointer-events:none;overflow:hidden}
+.garland svg{width:100%;height:18px;display:block}
+.navin{display:flex;align-items:center;justify-content:space-between;gap:12px;height:62px}
+.brand{font-family:var(--serif);font-size:22px;font-style:italic;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand b{color:var(--gold);font-style:normal}
+.links{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.links a{display:block;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:15px;font-weight:500;opacity:.85}
+.links a:hover,.links a.on{opacity:1;color:var(--gold)}
+.tools{display:flex;gap:6px;align-items:center}
+.ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:transparent;cursor:pointer;color:var(--ink)}
+.ic:hover{border-color:var(--gold);color:var(--gold)}
+.ic svg{width:19px;height:19px}
+#menuBtn{display:none}
+@media(max-width:860px){
+ #menuBtn{display:grid}
+ .links{position:absolute;top:63px;left:0;right:0;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px 16px;transform:translateY(-8px);opacity:0;pointer-events:none;transition:.3s}
+ .links.open{opacity:1;transform:none;pointer-events:auto}
+ .links a{padding:14px 8px;font-size:17px;border-bottom:1px solid var(--line);border-radius:0}
+ .tools .hide-m{display:none}
+}
+</style>
+<header class="nav">
+ <div class="wrap navin">
+  <a class="brand" href="#top">Under the <b>Stars</b></a>
+  <nav aria-label="Sections"><ul class="links" id="links">
+   <li><a href="#night">Our Night</a></li>
+   <li><a href="#itinerary">Itinerary</a></li>
+   <li><a href="#route">Route</a></li>
+   <li><a href="#playlist">Playlist</a></li>
+   <li><a href="#memories">Memories</a></li>
+  </ul></nav>
+  <div class="tools">
+   <button class="ic hide-m" id="shareBtn" aria-label="Share date invitation" title="Share invitation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+   <button class="ic hide-m" id="copyBtn" aria-label="Copy website link" title="Copy link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
+   <button class="ic" id="themeBtn" aria-label="Switch to light mode" title="Light / dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+   <button class="ic" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+ </div>
+ <div class="garland" id="garland" aria-hidden="true"></div>
+</header>
+
+<!-- ============ HERO ============ -->
+<style>
+.hero{min-height:calc(100svh - 62px);display:flex;align-items:center;padding:56px 0 40px;overflow:hidden;background:radial-gradient(ellipse 90% 60% at 70% 20%,rgba(23,61,50,.55),transparent 70%),radial-gradient(ellipse 70% 50% at 10% 90%,rgba(116,44,59,.35),transparent 70%)}
+html[data-mode=light] .hero{background:radial-gradient(ellipse 90% 60% at 70% 20%,rgba(23,61,50,.12),transparent 70%),radial-gradient(ellipse 70% 50% at 10% 90%,rgba(116,44,59,.1),transparent 70%)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+.date{font-size:14px;letter-spacing:.18em;color:var(--gold);font-weight:600}
+.hero h1{font-size:clamp(48px,9.5vw,104px);margin:18px 0 14px;font-weight:600;letter-spacing:-.01em}
+.hero h1 em{display:block;text-shadow:0 0 40px rgba(232,199,123,.35)}
+.sub{font-family:var(--serif);font-style:italic;font-size:clamp(22px,3.4vw,30px);color:var(--ink);opacity:.9;margin:0}
+.who{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:22px 0 4px}
+.who b{font-family:var(--serif);font-size:26px;font-weight:600}
+.who span{color:var(--mute);font-size:15px}
+.intro{color:var(--mute);max-width:52ch;margin:14px 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.count{margin-top:30px;display:inline-flex;flex-direction:column;gap:8px;padding:14px 18px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.count small{color:var(--mute);font-size:13px}
+.cd{display:flex;gap:14px}
+.cd div{text-align:center;min-width:46px}
+.cd b{display:block;font-family:var(--serif);font-size:34px;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.cd i{font-style:normal;font-size:12px;color:var(--mute)}
+.cdDone{font-family:var(--serif);font-size:26px;font-style:italic;color:var(--gold)}
+.art{position:relative;aspect-ratio:1/1.02;border-radius:28px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.45),var(--glow)}
+.art svg{width:100%;height:100%;display:block}
+.tw{animation:twinkle 2.6s ease-in-out infinite}
+.car{animation:drive 7s ease-in-out infinite alternate}
+@keyframes drive{from{transform:translateX(-14px)}to{transform:translateX(18px)}}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}.art{order:-1;aspect-ratio:4/3;max-height:46svh;width:100%}.hero{padding-top:24px}.hero h1{margin-top:12px}}
+</style>
+<section class="hero" id="top">
+ <div class="wrap hgrid">
+  <div>
+   <div class="date">SATURDAY · 12 DECEMBER 2026</div>
+   <h1>Christmas <em>Under the Stars</em></h1>
+   <p class="sub">A little Christmas adventure, just for us.</p>
+   <div class="who"><b><span data-k="host">Simon</span> &amp; <span data-k="guest">Melanie</span></b><span>Melbourne, Australia · leaving at sunset, 8:30 pm</span></div>
+   <p class="intro">Six Christmas light displays, a late-night drive across Melbourne, our favourite songs and something sweet to finish. No rush, no distractions — just a little Christmas adventure together.</p>
+   <div class="cta">
+    <a class="btn solid" href="#itinerary">Explore our night</a>
+    <a class="btn" href="#route">View our route</a>
+   </div>
+   <div class="count" id="count" aria-live="polite">
+    <small>Until we leave · Melbourne time</small>
+    <div class="cd"><div><b id="cdD">0</b><i>days</i></div><div><b id="cdH">00</b><i>hours</i></div><div><b id="cdM">00</b><i>mins</i></div><div><b id="cdS">00</b><i>secs</i></div></div>
+   </div>
+  </div>
+  <div class="art" role="img" aria-label="Illustration of a car driving beneath a starry sky towards houses and trees lit with Christmas lights">
+   <svg viewBox="0 0 600 610" preserveAspectRatio="xMidYMid slice">
+    <defs>
+     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050A14"/><stop offset=".6" stop-color="#0D1C33"/><stop offset="1" stop-color="#1A2A3E"/></linearGradient>
+     <radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#F8F1E5"/><stop offset="1" stop-color="#F8F1E5" stop-opacity="0"/></radialGradient>
+     <radialGradient id="beam" cx="0" cy=".5" r="1"><stop offset="0" stop-color="#F7DFA0" stop-opacity=".55"/><stop offset="1" stop-color="#F7DFA0" stop-opacity="0"/></radialGradient>
+     <radialGradient id="win" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#FFE3A3"/><stop offset="1" stop-color="#E8A84B"/></radialGradient>
+     <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <rect width="600" height="610" fill="url(#sky)"/>
+    <g id="stars"></g>
+    <circle cx="470" cy="110" r="60" fill="url(#moon)" opacity=".9"/>
+    <circle cx="470" cy="110" r="34" fill="#F8F1E5"/>
+    <circle cx="482" cy="100" r="30" fill="#0B1729" opacity=".9"/>
+    <path d="M0 400 Q120 340 250 380 T600 360 V610 H0Z" fill="#0F2530"/>
+    <path d="M0 430 Q160 390 320 420 T600 410 V610 H0Z" fill="#12302A"/>
+    <!-- houses -->
+    <g transform="translate(60 330)">
+     <rect x="0" y="40" width="110" height="80" fill="#1B2638"/><path d="M-8 44 L55 0 L118 44Z" fill="#2A1C26"/>
+     <rect x="18" y="62" width="22" height="24" rx="2" fill="url(#win)" filter="url(#gl)"/><rect x="70" y="62" width="22" height="24" rx="2" fill="url(#win)" filter="url(#gl)"/>
+     <rect x="46" y="88" width="18" height="32" fill="#3B2A1C"/>
+     <g class="bulbs" data-path="M-8 44 L55 0 L118 44"></g>
+    </g>
+    <g transform="translate(400 300)">
+     <rect x="0" y="50" width="130" height="100" fill="#18253A"/><path d="M-10 54 L65 0 L140 54Z" fill="#173D32"/>
+     <rect x="20" y="76" width="26" height="28" rx="2" fill="url(#win)" filter="url(#gl)"/><rect x="84" y="76" width="26" height="28" rx="2" fill="url(#win)" filter="url(#gl)"/>
+     <rect x="54" y="110" width="22" height="40" fill="#3B2A1C"/>
+     <g class="bulbs" data-path="M-10 54 L65 0 L140 54"></g>
+    </g>
+    <!-- trees -->
+    <g id="trees"></g>
+    <!-- road -->
+    <path d="M-20 560 C150 500 300 520 620 470 L620 610 L-20 610Z" fill="#0A111C"/>
+    <path d="M0 568 C170 512 320 530 600 488" stroke="#E8C77B" stroke-width="3" stroke-dasharray="18 16" fill="none" opacity=".55"/>
+    <!-- car -->
+    <g class="car">
+     <g transform="translate(200 474) rotate(-6)">
+      <path d="M120 40 L320 0 L320 70 L120 58Z" fill="url(#beam)"/>
+      <path d="M0 52 Q4 30 26 28 L46 10 Q54 2 70 2 L104 2 Q118 2 126 14 L138 28 Q158 30 160 50 L160 60 Q160 66 154 66 L6 66 Q0 66 0 60Z" fill="#742C3B"/>
+      <path d="M50 14 Q56 8 66 8 L80 8 L80 28 L36 28Z M88 8 L102 8 Q112 8 118 16 L128 28 L88 28Z" fill="#9FC2D6" opacity=".55"/>
+      <rect x="148" y="38" width="12" height="8" rx="3" fill="#FFE9B0" filter="url(#gl)"/>
+      <rect x="0" y="40" width="6" height="8" rx="2" fill="#FF6B6B"/>
+      <circle cx="36" cy="66" r="14" fill="#0B0F17"/><circle cx="36" cy="66" r="6" fill="#4A5568"/>
+      <circle cx="126" cy="66" r="14" fill="#0B0F17"/><circle cx="126" cy="66" r="6" fill="#4A5568"/>
+      <path d="M58 2 Q70 -8 92 -4 L96 2Z" fill="#173D32"/><rect x="60" y="-6" width="34" height="5" rx="2" fill="#E8C77B" opacity=".8"/>
+     </g>
+    </g>
+   </svg>
+  </div>
+ </div>
+</section>
+
+<!-- ============ AT A GLANCE + PROGRESS ============ -->
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:40px 0 28px}
+.stat{padding:28px 18px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{font-family:var(--serif);font-size:clamp(46px,7vw,76px);line-height:1;color:var(--gold);font-weight:600;display:block}
+.stat span{display:block;font-weight:600;margin-top:8px}
+.stat small{color:var(--mute);font-size:14px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;color:var(--mute);font-size:15px}
+.facts b{color:var(--ink);font-weight:600}
+.est{font-size:13px;color:var(--mute);margin-top:10px;font-style:italic}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.tracker{margin-top:56px;padding:28px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(23,61,50,.45),rgba(116,44,59,.25)),var(--card);position:relative;overflow:hidden}
+html[data-mode=light] .tracker{background:linear-gradient(135deg,rgba(23,61,50,.1),rgba(116,44,59,.08)),var(--card)}
+.tracker h3{font-size:30px}
+.tline{font-family:var(--serif);font-size:22px;font-style:italic;color:var(--gold);margin:6px 0 0}
+.string{position:relative;margin:30px 0 18px;height:74px}
+.string svg.wire{position:absolute;inset:0;width:100%;height:40px;overflow:visible}
+.bulbrow{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:0 4%}
+.bulb{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer;width:44px}
+.bulb .cap{width:10px;height:8px;background:#5B5340;border-radius:2px;margin-top:14px}
+.bulb .glass{width:20px;height:28px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#3A4254;transition:.5s;opacity:.7}
+.bulb.lit .glass{background:var(--c);opacity:1;box-shadow:0 0 14px var(--c),0 0 32px var(--c)}
+.bulb small{font-size:12px;color:var(--mute)}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tcell{padding:14px 16px;border-radius:14px;background:rgba(8,15,28,.35);border:1px solid var(--line)}
+html[data-mode=light] .tcell{background:rgba(255,255,255,.55)}
+.tcell small{display:block;color:var(--mute);font-size:13px}
+.tcell b{font-size:18px}
+.bar{height:6px;border-radius:9px;background:rgba(248,241,229,.12);margin-top:18px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--wine),var(--gold2));transition:width .8s}
+.party{position:absolute;inset:0;pointer-events:none}
+.yay{display:none;margin-top:16px;font-family:var(--serif);font-size:24px;font-style:italic;color:var(--gold)}
+.yay.on{display:block;animation:pop .7s ease}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+@media(max-width:760px){.tgrid{grid-template-columns:1fr 1fr}.tracker{padding:22px 16px}.bulb{width:34px}}
+</style>
+<section id="night">
+ <div class="wrap">
+  <div class="reveal">
+   <div class="kicker">Our night at a glance</div>
+   <h2>Six houses, one long drive, <em>one sweet ending</em></h2>
+  </div>
+  <div class="stats reveal">
+   <div class="stat"><b data-count="2">2</b><span>people</span><small>Just us</small></div>
+   <div class="stat"><b data-count="6">6</b><span>houses</span><small>Christmas light displays</small></div>
+   <div class="stat"><b data-count="83">83</b><span>km</span><small>Our Christmas road trip, before dessert</small></div>
+   <div class="stat"><b data-count="1">1</b><span>sweet ending</span><small>Late-night dessert</small></div>
+  </div>
+  <div class="facts reveal">
+   <span>Departure <b>8:30 pm, as the sun sets</b></span>
+   <span>Something sweet <b>from about 11:00 pm</b></span>
+   <span>Whole date <b>about 3 hours</b></span>
+   <span>At each house <b>5–10 minutes</b></span>
+  </div>
+  <p class="est">These times are estimates, not strict deadlines.</p>
+
+  <div class="tracker reveal" id="tracker">
+   <canvas class="party" id="party" aria-hidden="true"></canvas>
+   <div class="kicker">Live progress</div>
+   <h3>Our fairy-light tracker</h3>
+   <p class="tline" id="tLine" aria-live="polite">0 of 6 Christmas displays visited.</p>
+   <div class="string">
+    <svg class="wire" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q8 26 17 14 Q25 28 33 14 Q42 28 50 14 Q58 28 67 14 Q75 28 83 14 Q92 26 100 8" fill="none" stroke="#5B5340" stroke-width=".6" vector-effect="non-scaling-stroke" style="stroke-width:2px"/></svg>
+    <div class="bulbrow" id="bulbs"></div>
+   </div>
+   <div class="tgrid">
+    <div class="tcell"><small>Houses visited</small><b id="tVis">0</b></div>
+    <div class="tcell"><small>Houses remaining</small><b id="tRem">6</b></div>
+    <div class="tcell"><small>Adventure complete</small><b id="tPct">0%</b></div>
+    <div class="tcell"><small>Current stop</small><b id="tCur">Home, Hallam</b></div>
+    <div class="tcell"><small>Next destination</small><b id="tNext">The first sparkle</b></div>
+    <div class="tcell"><small>Estimated time left</small><b id="tLeft">—</b></div>
+   </div>
+   <div class="bar" aria-hidden="true"><i id="tBar"></i></div>
+   <p class="yay" id="yay">All six displays seen. Now, dessert. ✦</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ ITINERARY ============ -->
+<style>
+#itinerary{background:linear-gradient(180deg,transparent,rgba(23,61,50,.22) 30%,rgba(23,61,50,.22) 70%,transparent)}
+html[data-mode=light] #itinerary{background:linear-gradient(180deg,transparent,rgba(23,61,50,.07) 30%,rgba(23,61,50,.07) 70%,transparent)}
+.tl{position:relative;margin-top:44px;display:grid;gap:22px}
+.tl::before{content:"";position:absolute;left:27px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--gold2),var(--wine),var(--gold2));opacity:.5}
+.stop{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px}
+.num{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:24px;font-weight:700;background:var(--bg);border:2px solid var(--gold2);color:var(--gold);z-index:1;box-shadow:var(--glow)}
+.num svg{width:26px;height:26px}
+.card{border-radius:22px;background:var(--card);border:1px solid var(--line);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 210px;transition:box-shadow .4s,border-color .4s}
+.card.hl{border-color:var(--gold);box-shadow:var(--glow),0 0 0 3px rgba(232,199,123,.25)}
+.card.done{border-color:rgba(232,199,123,.5)}
+.cbody{padding:22px 22px 18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-bottom:6px}
+.meta .t{color:var(--gold);font-weight:700;font-size:15px}
+.card h3{font-size:clamp(26px,4vw,32px)}
+.card h3 small{display:block;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px;letter-spacing:.03em}
+.addr{margin:8px 0 0;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--wine);color:#F8F1E5;margin-left:6px;vertical-align:middle}
+details.more{margin-top:10px}
+details.more summary{cursor:pointer;color:var(--gold);font-weight:600;font-size:14px;list-style:none;min-height:36px;display:flex;align-items:center}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:"+";margin-left:8px;font-size:18px}
+details.more[open] summary::after{content:"–"}
+details.more p{margin:4px 0 0;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.chk{display:inline-flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);font-weight:600;font-size:14px}
+.chk input{appearance:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--gold2);margin:0;display:grid;place-items:center;cursor:pointer}
+.chk input:checked{background:var(--gold2);box-shadow:0 0 12px var(--gold2)}
+.chk input:checked::after{content:"";width:6px;height:11px;border:solid #1A1305;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.cart{background:radial-gradient(circle at 50% 30%,rgba(232,199,123,.18),transparent 70%),#0B1526;display:flex;align-items:flex-end;justify-content:center}
+.cart svg{width:100%;height:100%;display:block}
+.rate{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);display:grid;gap:8px}
+.rrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rrow>span{width:74px;font-size:14px;font-weight:600;color:var(--mute)}
+.stars{display:flex}
+.stars button{width:36px;height:40px;border:0;background:none;cursor:pointer;padding:0;color:rgba(232,199,123,.35);font-size:24px;line-height:1}
+html[data-mode=light] .stars button{color:rgba(154,111,30,.35)}
+.stars button.on{color:var(--gold2);text-shadow:0 0 10px rgba(232,199,123,.6)}
+.fav{border:1px solid var(--line);background:none;border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.fav.on{background:var(--wine);border-color:var(--wine);color:#F8F1E5}
+.note{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;padding:10px 12px;font-size:16px;resize:vertical}
+.dessert .card{background:radial-gradient(ellipse at 80% 0%,rgba(232,199,123,.25),transparent 60%),linear-gradient(160deg,rgba(116,44,59,.55),rgba(14,24,43,.9));border-color:rgba(232,199,123,.55);box-shadow:var(--glow)}
+html[data-mode=light] .dessert .card{background:radial-gradient(ellipse at 80% 0%,rgba(232,199,123,.35),transparent 60%),linear-gradient(160deg,rgba(116,44,59,.12),#FFF8EC)}
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:14px;padding:4px;margin:12px 0 4px;max-width:100%}
+.seg button{border:0;background:none;border-radius:10px;min-height:40px;padding:6px 12px;line-height:1.2;cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--gold2);color:#1A1305}
+.hours{font-size:14px;color:var(--mute);margin:6px 0 0}
+.menu{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.menu span{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+@media(max-width:760px){.card{grid-template-columns:1fr}.cart{order:-1;height:150px}.tl::before{left:19px}.stop{grid-template-columns:40px minmax(0,1fr);gap:10px}.num{width:40px;height:40px;font-size:19px}.cbody{padding:18px 16px 16px}}
+</style>
+<section id="itinerary">
+ <div class="wrap">
+  <div class="reveal">
+   <div class="kicker">The itinerary</div>
+   <h2>Our route through <em>the lights</em></h2>
+   <p class="lede">Tick off each house as we go, rate it on the way back to the car, and jot down anything worth remembering. Everything saves on this phone.</p>
+  </div>
+  <div class="tl" id="timeline"></div>
+ </div>
+</section>
+
+<!-- ============ ROUTE MAP ============ -->
+<style>
+.mapbox{margin-top:34px;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--bg2);position:relative;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+#map{height:min(70svh,620px);min-height:420px;background:#0B1424}
+#map.notiles{background:radial-gradient(circle at 30% 30%,rgba(23,61,50,.5),transparent 60%),repeating-linear-gradient(0deg,rgba(232,199,123,.05) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,rgba(232,199,123,.05) 0 1px,transparent 1px 40px),#0B1424}
+html[data-mode=light] #map{background:#E9E2D3}
+.mctl{display:flex;flex-wrap:wrap;gap:10px;padding:14px;border-bottom:1px solid var(--line);align-items:center}
+.mctl label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px;flex:1 1 150px}
+.mctl select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;max-width:100%}
+.mctl .grow{flex:2 1 260px}.mwrap{position:relative}
+.mnote{font-size:14px;color:var(--mute);padding:12px 16px;border-top:1px solid var(--line)}
+.mstat{position:absolute;left:12px;top:12px;margin-left:46px;max-width:calc(100% - 70px)!important;z-index:500;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;max-width:calc(100% - 24px)}
+.mfail{padding:40px 20px;text-align:center;color:var(--mute)}
+.lgnd{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px}
+.lgnd a{font-size:14px}
+/* leaflet */
+.mk{width:34px;height:34px;border-radius:50%;background:#0B1424;border:2px solid #E8C77B;color:#E8C77B;display:grid;place-items:center;font:700 16px/1 "Cormorant Garamond",serif;box-shadow:0 0 14px rgba(232,199,123,.7)}
+.mk.done{background:#E8C77B;color:#1A1305}
+.mk.big{width:42px;height:42px;background:#742C3B;color:#F8F1E5}
+.mk svg{width:22px;height:22px}
+.leaflet-popup-content-wrapper{background:#0E182B;color:#F8F1E5;border-radius:16px;border:1px solid rgba(232,199,123,.35)}
+.leaflet-popup-tip{background:#0E182B}
+.leaflet-popup-content{margin:14px 16px;font:14px/1.5 Manrope,sans-serif}
+.leaflet-popup-content b{font:600 20px/1.1 "Cormorant Garamond",serif;display:block;margin-bottom:4px;color:#E8C77B}
+.leaflet-popup-content a{color:#E8C77B;font-weight:600}
+.leaflet-container a.leaflet-popup-close-button{color:#E8C77B}
+.leaflet-container{font-family:Manrope,sans-serif}
+.glowline{filter:drop-shadow(0 0 6px rgba(232,199,123,.9))}
+</style>
+<section id="route">
+ <div class="wrap">
+  <div class="reveal">
+   <div class="kicker">The route</div>
+   <h2>Hallam to Kings Park, <em>the long way round</em></h2>
+   <p class="lede">About 83 km through six displays, from the south-east to the north and out west. Where we go for dessert afterwards is up to us. Tap a marker to see the stop.</p>
+  </div>
+  <div class="mapbox reveal">
+   <div class="mctl">
+    <label class="grow">Show<select id="legSel"></select></label>
+    <label>Map style<select id="styleSel"><option value="night">Midnight</option><option value="streets">Streets</option><option value="soft">Soft light</option></select></label>
+    <button class="btn sm" id="recenter" type="button">Recenter</button>
+   </div>
+   <div class="mwrap"><div id="map" role="region" aria-label="Interactive route map"></div><div class="mstat" id="mstat" hidden></div></div>
+   <p class="mnote">Road distances and drive times are estimates from OpenStreetMap routing — the six displays come to roughly 81–83 km and about 1 h 30–1 h 40 min of driving, before viewing time. Traffic, parking and Christmas crowds can change this.</p>
+  </div>
+  <div class="lgnd">
+   <a class="btn sm" id="gmapsAll" href="#" target="_blank" rel="noopener">Open the whole route in Google Maps</a>
+  </div>
+ </div>
+</section>
+
+<!-- ============ PLAYLIST ============ -->
+<style>
+#playlist{background:radial-gradient(ellipse 80% 70% at 85% 50%,rgba(116,44,59,.35),transparent 70%)}
+html[data-mode=light] #playlist{background:radial-gradient(ellipse 80% 70% at 85% 50%,rgba(116,44,59,.08),transparent 70%)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;margin-top:32px}
+.songs{list-style:none;padding:0;margin:0;counter-reset:s}
+.songs li{counter-increment:s}
+.songs a{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.songs a::before{content:counter(s,decimal-leading-zero);font-family:var(--serif);color:var(--gold);font-size:20px}
+.songs b{font-weight:600;display:block}
+.songs small{color:var(--mute)}
+.songs a:hover b{color:var(--gold)}
+.songs .go{font-size:13px;color:var(--mute)}
+.player{aspect-ratio:1/1;max-width:460px;width:100%;margin:0 auto}
+.player svg{width:100%;height:100%}
+.spin{transform-origin:200px 200px;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.plist{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:flex-end}
+.plist input{flex:1 1 220px;min-height:46px;border-radius:999px;border:1px solid var(--line);background:transparent;padding:0 16px;font-size:16px}
+@media(max-width:860px){.pgrid{grid-template-columns:1fr}.player{max-width:300px}}
+</style>
+<section id="playlist">
+ <div class="wrap">
+  <div class="reveal">
+   <div class="kicker">Our Christmas playlist</div>
+   <h2>The soundtrack <em>to our night.</em></h2>
+   <p class="lede">Good music, late-night drives and Christmas lights. The perfect soundtrack for a little adventure together.</p>
+  </div>
+  <div class="pgrid">
+   <div class="reveal">
+    <ol class="songs" id="songs"></ol>
+    <div class="plist">
+     <a class="btn solid" href="https://open.spotify.com/search/christmas%20hits/playlists" target="_blank" rel="noopener">Find Christmas playlists on Spotify</a>
+    </div>
+    <div class="plist">
+     <input id="plUrl" type="url" inputmode="url" placeholder="Paste our own Spotify playlist link" aria-label="Our playlist link">
+     <button class="btn sm" id="plSave" type="button">Save</button>
+     <a class="btn sm" id="plOpen" href="#" target="_blank" rel="noopener" hidden>Open our playlist</a>
+    </div>
+   </div>
+   <div class="player reveal" role="img" aria-label="Illustration of a vintage record player">
+    <svg viewBox="0 0 400 400">
+     <defs><radialGradient id="vin" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2A2A2F"/><stop offset="1" stop-color="#0B0B0E"/></radialGradient></defs>
+     <rect x="20" y="40" width="360" height="320" rx="26" fill="#2B1A14"/>
+     <rect x="20" y="40" width="360" height="320" rx="26" fill="none" stroke="#E8C77B" stroke-opacity=".5" stroke-width="2"/>
+     <rect x="36" y="56" width="328" height="288" rx="18" fill="#3A241B"/>
+     <g class="spin">
+      <circle cx="200" cy="200" r="130" fill="url(#vin)"/>
+      <g fill="none" stroke="#fff" stroke-opacity=".06"><circle cx="200" cy="200" r="118"/><circle cx="200" cy="200" r="104"/><circle cx="200" cy="200" r="90"/><circle cx="200" cy="200" r="76"/><circle cx="200" cy="200" r="62"/></g>
+      <path d="M120 130 A110 110 0 0 1 200 95" stroke="#fff" stroke-opacity=".12" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="200" cy="200" r="40" fill="#742C3B"/><circle cx="200" cy="200" r="40" fill="none" stroke="#E8C77B" stroke-opacity=".7"/>
+      <text x="200" y="196" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-size="13" fill="#F8F1E5">Under the</text>
+      <text x="200" y="212" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="13" fill="#E8C77B">Stars</text>
+      <circle cx="200" cy="200" r="4" fill="#0B0B0E"/>
+     </g>
+     <circle cx="330" cy="90" r="20" fill="#5B4A30"/><circle cx="330" cy="90" r="9" fill="#E8C77B"/>
+     <path d="M330 90 L318 220 L270 262" stroke="#C9B48A" stroke-width="7" fill="none" stroke-linecap="round"/>
+     <rect x="256" y="254" width="26" height="16" rx="3" fill="#E8C77B" transform="rotate(40 269 262)"/>
+     <circle cx="70" cy="320" r="10" fill="#E8C77B" class="tw"/><circle cx="100" cy="320" r="10" fill="#5B4A30"/>
+    </svg>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<style>
+.clist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:30px}
+.clist label{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer;min-height:56px;font-weight:500;transition:.3s}
+.clist label:has(input:checked){border-color:var(--gold2)}
+.clist label:has(input:checked) span{opacity:.6;text-decoration:line-through;text-decoration-color:var(--gold)}
+.clist input{appearance:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--gold2);margin:0;flex:none;display:grid;place-items:center;cursor:pointer}
+.clist input:checked{background:var(--gold2)}
+.clist input:checked::after{content:"";width:6px;height:12px;border:solid #1A1305;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.cprog{margin-top:14px;color:var(--mute);font-size:15px}
+@media(max-width:620px){.clist{grid-template-columns:1fr}}
+</style>
+<section id="bring">
+ <div class="wrap">
+  <div class="reveal">
+   <div class="kicker">Little things to bring</div>
+   <h2>Everything we need <em>for tonight.</em></h2>
+  </div>
+  <div class="clist reveal" id="clist"></div>
+  <p class="cprog" id="cprog" aria-live="polite"></p>
+ </div>
+</section>
+
+<!-- ============ MEMORIES ============ -->
+<style>
+.pol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:40px}
+.pc{background:#FBF7EE;color:#1A1A1A;padding:14px 14px 18px;border-radius:4px;box-shadow:0 20px 50px rgba(0,0,0,.45);transform:rotate(var(--r));transition:transform .4s}
+.pc:hover{transform:rotate(0) translateY(-4px)}
+.ph{aspect-ratio:1/1;background:repeating-linear-gradient(45deg,#1B2638 0 12px,#18223A 12px 24px);display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .add{display:flex;flex-direction:column;align-items:center;gap:8px;color:#E8C77B;font-weight:600;font-size:14px;text-align:center;padding:10px}
+.ph input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pc p{font-family:var(--serif);font-style:italic;font-size:21px;margin:12px 2px 0;text-align:center}
+.pc .row{display:flex;justify-content:center;gap:8px;margin-top:6px;min-height:28px}
+.pc .row button{border:0;background:none;color:#742C3B;font-weight:600;font-size:13px;cursor:pointer;min-height:32px}
+.pnote{color:var(--mute);font-size:14px;margin-top:28px}
+@media(max-width:760px){.pol{grid-template-columns:1fr;max-width:340px;margin-inline:auto}}
+</style>
+<section id="memories">
+ <div class="wrap">
+  <div class="reveal">
+   <div class="kicker">Our memories</div>
+   <h2>Little moments <em>worth keeping.</em></h2>
+   <p class="lede">Tap a frame to add a photo from tonight.</p>
+  </div>
+  <div class="pol" id="pol"></div>
+  <p class="pnote">Photos are shrunk and saved only on this device and browser. They aren't uploaded or shared, so each phone keeps its own.</p>
+ </div>
+</section>
+
+<!-- ============ SUMMARY ============ -->
+<style>
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+.sc{padding:24px;border-radius:20px;border:1px solid var(--line);background:var(--card)}
+.sc small{color:var(--mute);font-size:14px;font-weight:600}
+.sc b{display:block;font-family:var(--serif);font-size:30px;line-height:1.1;margin:8px 0 6px;color:var(--gold)}
+.sc span{color:var(--mute);font-size:14px}
+.sc.top{background:linear-gradient(150deg,rgba(116,44,59,.55),rgba(23,61,50,.45));border-color:rgba(232,199,123,.5)}
+html[data-mode=light] .sc.top{background:linear-gradient(150deg,rgba(116,44,59,.12),rgba(23,61,50,.1))}
+@media(max-width:760px){.sum{grid-template-columns:1fr}}
+</style>
+<section id="ratings">
+ <div class="wrap">
+  <div class="reveal">
+   <div class="kicker">The verdict</div>
+   <h2>Our <em>light awards</em></h2>
+   <p class="lede">Fills itself in from the star ratings on each stop.</p>
+  </div>
+  <div class="sum" id="sum"></div>
+ </div>
+</section>
+
+<!-- ============ CLOSING ============ -->
+<style>
+.close{padding:140px 0 120px;text-align:center;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 50% 100%,rgba(232,199,123,.18),transparent 70%),linear-gradient(180deg,var(--bg),#050A14)}
+html[data-mode=light] .close{background:radial-gradient(ellipse 70% 60% at 50% 100%,rgba(232,199,123,.3),transparent 70%),linear-gradient(180deg,var(--bg),#E9DCC4)}
+.close svg.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.close .q{font-family:var(--serif);font-size:clamp(34px,6vw,62px);line-height:1.1;max-width:20ch;margin:0 auto;font-weight:600}
+.close .q em{color:var(--gold)}
+.close p.body{max-width:52ch;margin:26px auto 0;color:var(--mute);font-size:17px}
+.close .mx{font-family:var(--serif);font-style:italic;font-size:32px;margin-top:36px}
+.close .sig{font-family:var(--serif);font-size:26px;color:var(--gold);margin-top:6px}
+.heart{width:44px;height:44px;margin:20px auto 0;animation:beat 1.8s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(232,199,123,.8))}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+</style>
+<section class="close" id="closing">
+ <svg class="sky" id="closeSky" aria-hidden="true" preserveAspectRatio="none"></svg>
+ <div class="wrap reveal" style="position:relative">
+  <p class="q">The best part of tonight isn't the Christmas lights. <em>It's getting to see them with you.</em></p>
+  <p class="body">Whether we make it to every house or spend a little longer at our favourite one, tonight is about enjoying the little things together.</p>
+  <p class="mx">Merry Christmas, <span data-k="guest">Melanie</span>.</p>
+  <p class="sig">— <span data-k="host">Simon</span> ♡</p>
+  <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.7 1.2 5.3 3.2 1.6-2 3.2-3.2 5.3-3.2 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z" fill="#E8C77B"/></svg>
+ </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<style>
+footer{padding:40px 0 60px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+footer .fr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
+footer p{max-width:80ch}
+.reset{border:1px solid var(--line);background:none;border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer;font-size:13px;color:var(--mute)}
+.reset.arm{border-color:var(--wine);color:var(--ink);background:var(--wine)}
+#toTop{position:fixed;right:18px;bottom:18px;z-index:55;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:var(--bg);color:var(--gold);cursor:pointer;display:grid;place-items:center;opacity:0;pointer-events:none;transition:.3s;box-shadow:var(--glow)}
+#toTop.show{opacity:1;pointer-events:auto}
+</style>
+<footer>
+ <div class="wrap">
+  <p>Christmas light display hours haven't been independently verified, and some houses may switch off early — the times here are flexible guides, not a schedule. Where we go for something sweet is a decision for the night.</p>
+  <div class="fr">
+   <span>Christmas Under the Stars · Melbourne · 12.12.2026</span>
+   <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="reset" id="shareBtn2" type="button">Share invitation</button><button class="reset" id="copyBtn2" type="button">Copy link</button><button class="reset" id="resetBtn" type="button">Reset saved progress</button></span>
+  </div>
+ </div>
+</footer>
+<button id="toTop" aria-label="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+/* ================================================================
+   EDIT EVERYTHING PERSONAL HERE.
+   Names, times, addresses and coordinates all live in CONFIG.
+   Coordinates were geocoded with OpenStreetMap Nominatim (house-number
+   matches) on 12 Dec 2026. Before making the site public, replace the
+   residential addresses or keep the link private.
+   ================================================================ */
+const CONFIG = {
+  host: "Simon",
+  guest: "Melanie",
+  departISO: "2026-12-12T20:30:00+11:00",   // 8:30 pm AEDT, Australia/Melbourne
+  shareUrl: "",                              // e.g. "https://yourname.github.io/christmas-under-the-stars/" (blank = current page)
+  viewMins: 7.5,                             // average minutes spent at each house
+  start: { id:"start", title:"Let the adventure begin", label:"Departure", time:"8:30 pm",
+    addr:"30 George Chudleigh Drive, Hallam VIC 3803", short:"Home, Hallam", ll:[-38.0015669,145.2840560],
+    desc:"We head off just as the sun goes down. Get comfortable, put on our Christmas playlist and get ready for a little adventure across Melbourne." },
+  stops: [
+    { id:"s1", title:"The first sparkle", time:"8:35 pm", drive:5, addr:"59 Cornwall Street, Hallam VIC 3803", short:"Cornwall St, Hallam", ll:[-38.0005470,145.2635931],
+      desc:"Our first stop of the evening. A little Christmas magic close to where our adventure begins." },
+    { id:"s2", title:"A little more Christmas magic", time:"9:01 pm", drive:19, addr:"9 Warwick Close, Wantirna VIC 3152", short:"Warwick Cl, Wantirna", ll:[-37.8507395,145.2323991],
+      desc:"With the Christmas playlist going, we'll make our way towards Wantirna for our second display of the evening." },
+    { id:"s3", title:"Into the Christmas glow", time:"9:48 pm", drive:39, addr:"62 Tanderum Drive, Coburg VIC 3058", short:"Tanderum Dr, Coburg", ll:[-37.7367539,144.9746448],
+      desc:"A longer drive means more time for music, conversations and enjoying each other's company before arriving at our first Coburg display." },
+    { id:"s4", title:"A moment under the lights", time:"10:02 pm", drive:6, addr:"5 Molesworth Street, Coburg VIC 3058", short:"Molesworth St, Coburg", ll:[-37.7362706,144.9587529],
+      desc:"Another little stop to admire the Christmas lights and take some photos together." },
+    { id:"s5", title:"Christmas wishes", time:"10:15 pm", drive:6, addr:"29 Shaftsbury Street, Coburg VIC 3058", short:"Shaftsbury St, Coburg", ll:[-37.7517068,144.9536070],
+      desc:"Our final Christmas lights stop in Coburg before heading towards Melbourne's western suburbs." },
+    { id:"s6", title:"The final sparkle", time:"10:45 pm", drive:23, optional:true, addr:"108 Gillespie Road, Kings Park VIC 3021", short:"Gillespie Rd, Kings Park", ll:[-37.7333537,144.7739325],
+      desc:"One last Christmas light display to finish our adventure before heading somewhere sweet. Optional — we'll skip it if we're running late or the lights are already off." }
+  ],
+  dessert: { name:"Something sweet", arrive:"From about 11:00 pm", hint:"Decided on the night" },
+  dessertDesc:"Because no good date should end without dessert. We'll finish the night with something sweet, sit together and talk about our favourite moments from the evening.",
+  songs: [
+    ["Last Christmas","Wham!"],["All I Want for Christmas Is You","Mariah Carey"],["Mistletoe","Justin Bieber"],["Santa Tell Me","Ariana Grande"],
+    ["Snowman","Sia"],["It's Beginning to Look a Lot Like Christmas","Michael Bublé"],["Underneath the Tree","Kelly Clarkson"],["Christmas Tree Farm","Taylor Swift"]
+  ],
+  bring: ["Christmas playlist","Favourite road trip snacks","Water or drinks","Fully charged phones","Camera for photos together","Comfortable shoes","A little room for dessert","Good vibes"],
+  photos: ["Our first Christmas lights stop","Our favourite display","Our sweet ending"]
+};
+
+/* Road geometry from OSRM (router.project-osrm.org), simplified, lat/lng ×1e4.
+   Legs 0–5: home → s1 → … → s6.
+   On a normal host the page also asks OSRM live for full-detail lines. */
+const LEGS = [[[-380016,1452842],[-380000,1452846],[-379997,1452829],[-379999,1452825],[-379997,1452822],[-379994,1452803],[-379990,1452793],[-379993,1452784],[-379992,1452770],[-379995,1452764],[-380019,1452759],[-380004,1452638],[-380006,1452638]],[[-380006,1452638],[-380004,1452638],[-380006,1452660],[-380016,1452739],[-380015,1452743],[-379986,1452749],[-379982,1452747],[-379977,1452724],[-379930,1452584],[-379920,1452563],[-379909,1452545],[-379851,1452482],[-379766,1452393],[-379735,1452375],[-379708,1452368],[-379693,1452362],[-379675,1452350],[-379660,1452337],[-379485,1452091],[-379462,1452048],[-379451,1452040],[-379442,1452039],[-379436,1452040],[-379415,1452058],[-379384,1452071],[-379340,1452085],[-379293,1452111],[-379239,1452136],[-379188,1452152],[-379142,1452158],[-379082,1452159],[-378981,1452146],[-378842,1452147],[-378821,1452142],[-378755,1452121],[-378710,1452114],[-378652,1452112],[-378604,1452119],[-378574,1452129],[-378506,1452156],[-378460,1452164],[-378477,1452282],[-378496,1452340],[-378503,1452337],[-378512,1452330],[-378509,1452323]],[[-378509,1452323],[-378512,1452330],[-378504,1452337],[-378497,1452340],[-378479,1452282],[-378462,1452163],[-378422,1452175],[-378399,1452176],[-378230,1452173],[-378160,1452165],[-378139,1452158],[-378118,1452144],[-378082,1452111],[-378068,1452093],[-378059,1452079],[-378040,1452016],[-378010,1451953],[-378005,1451939],[-378003,1451925],[-378003,1451909],[-378006,1451894],[-378035,1451813],[-378040,1451773],[-378041,1451739],[-378038,1451710],[-378012,1451587],[-378002,1451498],[-377984,1451419],[-377973,1451310],[-377976,1451269],[-377950,1451261],[-377806,1451235],[-377797,1451232],[-377791,1451225],[-377739,1451141],[-377719,1451015],[-377706,1450992],[-377692,1450983],[-377688,1450977],[-377654,1450871],[-377613,1450821],[-377605,1450808],[-377601,1450788],[-377603,1450731],[-377586,1450601],[-377571,1450565],[-377565,1450560],[-377549,1450549],[-377539,1450533],[-377514,1450467],[-377498,1450411],[-377493,1450342],[-377487,1450329],[-377485,1450319],[-377458,1450088],[-377437,1449878],[-377428,1449798],[-377360,1449829],[-377353,1449769],[-377356,1449760],[-377366,1449760],[-377366,1449748],[-377368,1449748]],[[-377368,1449748],[-377366,1449748],[-377367,1449731],[-377375,1449719],[-377375,1449707],[-377382,1449704],[-377385,1449700],[-377377,1449669],[-377369,1449589],[-377363,1449589]],[[-377363,1449589],[-377369,1449589],[-377369,1449584],[-377405,1449578],[-377403,1449566],[-377503,1449548],[-377506,1449546],[-377507,1449540],[-377517,1449538]],[[-377517,1449538],[-377542,1449533],[-377533,1449458],[-377493,1449464],[-377468,1449444],[-377395,1449456],[-377391,1449452],[-377376,1449324],[-377362,1449282],[-377348,1449264],[-377339,1449246],[-377335,1449227],[-377327,1449162],[-377327,1449142],[-377330,1449120],[-377336,1449100],[-377353,1449056],[-377356,1449037],[-377339,1448851],[-377329,1448808],[-377308,1448752],[-377295,1448699],[-377267,1448560],[-377259,1448490],[-377249,1448459],[-377234,1448432],[-377221,1448417],[-377149,1448348],[-377135,1448327],[-377130,1448310],[-377131,1448306],[-377142,1448293],[-377153,1448286],[-377237,1448270],[-377251,1448263],[-377263,1448244],[-377293,1448165],[-377296,1448142],[-377283,1448017],[-377277,1447923],[-377276,1447828],[-377278,1447822],[-377343,1447810],[-377335,1447739]]].map(l=>l.map(([a,b])=>[a/1e4,b/1e4]));
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY="cuts-v1";
+let S={visited:{},ratings:{},bring:{},mode:"dark",playlist:""};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const toastEl=$("#toast");let tT;
+function toast(m){toastEl.textContent=m;toastEl.classList.add("show");clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove("show"),2800)}
+const dir=a=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(a)+"&travelmode=driving";
+const D=()=>CONFIG.dessert;
+const rt=id=>S.ratings[id]||(S.ratings[id]={s:0,m:0,note:"",fav:false});
+const fmtMin=m=>{m=Math.round(m);const h=Math.floor(m/60);return h?h+" h "+String(m%60).padStart(2,"0")+" min":m+" min"};
+$$("[data-k]").forEach(el=>el.textContent=CONFIG[el.dataset.k]);
+
+/* ---------- theme ---------- */
+function applyMode(){document.documentElement.dataset.mode=S.mode;const b=$("#themeBtn");b.setAttribute("aria-label",S.mode==="dark"?"Switch to light mode":"Switch to dark mode");
+ b.innerHTML=S.mode==="dark"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+ if(window._setTiles)window._setTiles()}
+$("#themeBtn").addEventListener("click",()=>{S.mode=S.mode==="dark"?"light":"dark";save();applyMode()});
+applyMode();
+
+/* ---------- nav ---------- */
+const links=$("#links"),mb=$("#menuBtn");
+mb.addEventListener("click",()=>{const o=links.classList.toggle("open");mb.setAttribute("aria-expanded",o)});
+links.addEventListener("click",e=>{if(e.target.tagName==="A"){links.classList.remove("open");mb.setAttribute("aria-expanded","false")}});
+const secIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$(".links a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id))}}),{rootMargin:"-45% 0px -50% 0px"});
+["night","itinerary","route","playlist","memories"].forEach(id=>secIO.observe(document.getElementById(id)));
+const toTop=$("#toTop");
+addEventListener("scroll",()=>toTop.classList.toggle("show",scrollY>900),{passive:true});
+toTop.addEventListener("click",()=>scrollTo({top:0,behavior:reduce?"auto":"smooth"}));
+
+/* ---------- share / copy ---------- */
+const url=()=>CONFIG.shareUrl||location.href.split("#")[0];
+async function copy(){const u=url();
+ try{await navigator.clipboard.writeText(u);toast("Link copied ✦");return}catch(e){}
+ try{const t=document.createElement("textarea");t.value=u;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();if(ok){toast("Link copied ✦");return}}catch(e){}
+ toast("Copy this link: "+u)}
+async function share(){const data={title:"Christmas Under the Stars",text:"A little Christmas adventure, just for us. Saturday 12 December, leaving at sunset, 8:30 pm ✦",url:url()};
+ if(navigator.share){try{await navigator.share(data);return}catch(e){if(e&&e.name==="AbortError")return}}
+ copy()}
+["#shareBtn","#shareBtn2"].forEach(s=>$(s).addEventListener("click",share));
+["#copyBtn","#copyBtn2"].forEach(s=>$(s).addEventListener("click",copy));
+
+/* ---------- garland ---------- */
+const COLS=["#E8C77B","#C8424F","#5FB58A","#F3E6C4","#E39A4C"];
+function garland(){const g=$("#garland");const w=g.clientWidth||1200;const n=Math.max(10,Math.round(w/46));let p=`<svg viewBox="0 0 ${w} 18" preserveAspectRatio="none"><path d="M0 2 `;
+ const step=w/n;for(let i=0;i<n;i++)p+=`Q${(i+.5)*step} 12 ${(i+1)*step} 2 `;p+=`" stroke="#5B5340" stroke-width="1.2" fill="none"/>`;
+ for(let i=0;i<n;i++){const x=(i+.5)*step;const c=COLS[i%COLS.length];p+=`<ellipse cx="${x}" cy="11" rx="3.2" ry="4.6" fill="${c}" class="tw" style="animation-delay:${(i*0.37)%2.6}s;filter:drop-shadow(0 0 4px ${c})"/>`}
+ g.innerHTML=p+"</svg>"}
+garland();addEventListener("resize",garland);
+
+/* ---------- hero art ---------- */
+(function(){let s="";let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<70;i++){const x=R()*600,y=R()*330,r=R()*1.1+.45;s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#F8F1E5" class="${i%3?"":"tw"}" style="animation-delay:${(i%9)*.3}s" opacity="${.4+((i*13)%6)/10}"/>`}$("#stars").innerHTML=s;
+ let t="";[[20,420,.9],[200,400,1.1],[330,395,.8],[550,420,1]].forEach(([x,y,k],j)=>{t+=`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 -90 L30 -40 L16 -40 L40 0 L22 0 L46 40 L-46 40 L-22 0 L-40 0 L-16 -40 L-30 -40Z" fill="#173D32"/><rect x="-6" y="40" width="12" height="14" fill="#3B2A1C"/>`;
+  for(let b=0;b<9;b++){const yy=-70+b*12,xx=(b%2?1:-1)*(8+b*3.2);t+=`<circle cx="${xx}" cy="${yy}" r="3" fill="${COLS[(b+j)%5]}" class="tw" style="animation-delay:${(b*.4+j*.2)%2.6}s;filter:drop-shadow(0 0 3px ${COLS[(b+j)%5]})"/>`}
+  t+=`<path d="M0 -102 l4 9 10 1 -8 6 3 10 -9 -5 -9 5 3 -10 -8 -6 10 -1z" fill="#E8C77B" filter="url(#gl)"/></g>`});$("#trees").innerHTML=t;
+ $$(".bulbs").forEach((g,j)=>{const m=g.dataset.path.match(/-?\d+/g).map(Number);let o="";const pts=[[m[0],m[1]],[m[2],m[3]],[m[4],m[5]]];
+  for(let seg=0;seg<2;seg++){const[a,b]=[pts[seg],pts[seg+1]];for(let i=0;i<8;i++){const u=i/8,x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u+2;const c=COLS[(i+seg+j)%5];o+=`<circle cx="${x}" cy="${y}" r="3" fill="${c}" class="tw" style="animation-delay:${((i+seg*3)*.3)%2.6}s;filter:drop-shadow(0 0 4px ${c})"/>`}}g.innerHTML=o})})();
+
+/* ---------- countdown ---------- */
+const target=new Date(CONFIG.departISO).getTime();
+function tick(){const d=target-Date.now();if(d<=0){$("#count").innerHTML='<div class="cdDone">Our Christmas adventure begins.</div>';return false}
+ const s=Math.floor(d/1000);$("#cdD").textContent=Math.floor(s/86400);$("#cdH").textContent=String(Math.floor(s%86400/3600)).padStart(2,"0");$("#cdM").textContent=String(Math.floor(s%3600/60)).padStart(2,"0");$("#cdS").textContent=String(s%60).padStart(2,"0");return true}
+if(tick()){const cdI=setInterval(()=>{if(!tick())clearInterval(cdI)},1000)}
+
+/* ---------- card illustrations ---------- */
+function houseArt(i){const roof=["#742C3B","#173D32","#2A1C26","#3B2A4A","#173D32","#742C3B"][i%6];const wall=["#1B2638","#18253A","#1E2A40","#1B2638","#202C44","#18253A"][i%6];
+ let b="";for(let k=0;k<14;k++){const u=k/13;const x=40+130*u;const y=k<7?60-(x-40)*0.6:60-(170-x)*0.6;const c=COLS[(k+i)%5];b+=`<circle cx="${x.toFixed(1)}" cy="${(Math.max(y,22)+3).toFixed(1)}" r="3.2" fill="${c}" class="tw" style="animation-delay:${((k+i)*.29)%2.6}s;filter:drop-shadow(0 0 4px ${c})"/>`}
+ let w="";for(let k=0;k<12;k++){const x=30+k*14;const c=COLS[(k+i+2)%5];w+=`<circle cx="${x}" cy="${154+(k%2)*3}" r="2.6" fill="${c}" class="tw" style="animation-delay:${(k*.33)%2.6}s;filter:drop-shadow(0 0 3px ${c})"/>`}
+ const star=i%2?`<path d="M190 30 l3 7 7 .6 -5.5 4.5 2 7 -6.5 -4 -6.5 4 2 -7 -5.5 -4.5 7 -.6z" fill="#E8C77B"/>`:`<circle cx="186" cy="36" r="11" fill="#F8F1E5" opacity=".85"/><circle cx="191" cy="32" r="10" fill="#0B1526"/>`;
+ return `<svg viewBox="0 0 210 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g fill="#F8F1E5" opacity=".7"><circle cx="20" cy="20" r="1"/><circle cx="70" cy="12" r="1.2"/><circle cx="150" cy="16" r=".9"/><circle cx="120" cy="40" r="1"/></g>${star}<rect x="48" y="62" width="114" height="92" fill="${wall}"/><path d="M36 66 L105 20 L174 66Z" fill="${roof}"/><rect x="64" y="84" width="24" height="24" rx="2" fill="#F2C46D" opacity=".9" style="filter:drop-shadow(0 0 6px #F2C46D)"/><rect x="122" y="84" width="24" height="24" rx="2" fill="#F2C46D" opacity=".9" style="filter:drop-shadow(0 0 6px #F2C46D)"/><rect x="95" y="114" width="20" height="40" fill="#3B2A1C"/><circle cx="105" cy="104" r="9" fill="none" stroke="#2F6B4F" stroke-width="4"/><circle cx="105" cy="96" r="2" fill="#C8424F"/>${b}<rect x="0" y="154" width="210" height="36" fill="#0F2530"/>${w}<path d="M22 154 l9 -26 9 26z" fill="#173D32"/><path d="M178 154 l9 -30 9 30z" fill="#173D32"/></svg>`}
+const dessertArt=`<svg viewBox="0 0 210 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><radialGradient id="dg" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#E8C77B" stop-opacity=".5"/><stop offset="1" stop-color="#E8C77B" stop-opacity="0"/></radialGradient></defs><circle cx="105" cy="96" r="90" fill="url(#dg)"/><path d="M58 104 Q60 62 105 56 Q150 62 152 104Z" fill="#F8F1E5"/><path d="M64 98 Q80 76 104 80 Q86 88 70 104Z" fill="#F3E6C4"/><circle cx="88" cy="70" r="7" fill="#C8424F"/><circle cx="118" cy="66" r="6" fill="#C8424F"/><path d="M96 58 q8 -14 18 -6" stroke="#2F6B4F" stroke-width="3" fill="none"/><rect x="100" y="84" width="34" height="12" rx="3" fill="#B98A4A" transform="rotate(-12 117 90)"/><path d="M46 104 H164 Q160 142 124 148 H86 Q50 142 46 104Z" fill="#742C3B"/><path d="M46 104 H164" stroke="#E8C77B" stroke-width="3"/><rect x="88" y="148" width="34" height="8" rx="2" fill="#5B2230"/><path d="M152 60 L170 20" stroke="#E8C77B" stroke-width="4" stroke-linecap="round"/><ellipse cx="105" cy="164" rx="70" ry="7" fill="#000" opacity=".25"/><g fill="#E8C77B"><circle cx="30" cy="40" r="2" class="tw"/><circle cx="182" cy="96" r="2.2" class="tw" style="animation-delay:.8s"/><circle cx="40" cy="132" r="1.6" class="tw" style="animation-delay:1.4s"/></g></svg>`;
+const startArt=`<svg viewBox="0 0 210 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g fill="#F8F1E5" opacity=".7"><circle cx="30" cy="24" r="1.2"/><circle cx="90" cy="14" r="1"/><circle cx="160" cy="30" r="1.3"/></g><path d="M0 150 Q100 120 210 140 V190 H0Z" fill="#0F2530"/><g transform="translate(36 110)"><path d="M0 26 Q2 15 13 14 L23 5 Q27 1 35 1 L52 1 Q59 1 63 7 L69 14 Q79 15 80 25 L80 30 Q80 33 77 33 L3 33 Q0 33 0 30Z" fill="#742C3B"/><path d="M25 7 Q28 4 33 4 L40 4 L40 14 L18 14Z M44 4 L51 4 Q56 4 59 8 L64 14 L44 14Z" fill="#9FC2D6" opacity=".55"/><circle cx="18" cy="33" r="7" fill="#0B0F17"/><circle cx="63" cy="33" r="7" fill="#0B0F17"/><rect x="74" y="19" width="6" height="4" rx="2" fill="#FFE9B0" style="filter:drop-shadow(0 0 5px #FFE9B0)"/><path d="M80 20 L170 2 L170 50 L80 26Z" fill="#F7DFA0" opacity=".18"/></g><g transform="translate(120 70)"><path d="M10 0 v26 M10 26 q-8 -2 -8 6 t8 4" stroke="#E8C77B" stroke-width="2.5" fill="none"/><circle cx="30" cy="8" r="2.5" fill="#E8C77B"/><path d="M30 8 v20 q-6 -1 -6 4 t6 3" stroke="#E8C77B" stroke-width="2.5" fill="none"/></g></svg>`;
+const carIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 16h14v-3l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/></svg>';
+const cupIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 11h16a8 8 0 0 1-16 0zM8 11a4 4 0 0 1 8 0M12 7V4"/></svg>';
+
+/* ---------- itinerary ---------- */
+function stars(id,who){const v=rt(id)[who];let h=`<div class="stars" role="radiogroup" aria-label="${who==="s"?esc(CONFIG.host):esc(CONFIG.guest)}'s rating">`;for(let k=1;k<=5;k++)h+=`<button type="button" class="${k<=v?"on":""}" data-rate="${id}" data-who="${who}" data-v="${k}" role="radio" aria-checked="${k===v}" aria-label="${k} star${k>1?"s":""}">★</button>`;return h+"</div>"}
+function stopCard(st,i){const r=rt(st.id);return `<article class="stop reveal" id="stop-${st.id}"><div class="num">${i+1}</div><div class="card${S.visited[st.id]?" done":""}" id="card-${st.id}"><div class="cbody">
+ <div class="meta"><span class="t">${esc(st.time)}</span><span>${st.drive} min drive</span><span>5–10 min to look</span></div>
+ <h3><small>Stop 0${i+1}</small>${esc(st.title)}${st.optional?'<span class="tag">Optional</span>':""}</h3>
+ <p class="addr">${esc(st.addr)}</p>
+ <details class="more"><summary>About this stop</summary><p>${esc(st.desc)}</p></details>
+ <div class="acts"><label class="chk"><input type="checkbox" data-visit="${st.id}" ${S.visited[st.id]?"checked":""}> Visited</label>
+ <a class="btn sm" href="${dir(st.addr)}" target="_blank" rel="noopener">Get directions</a>
+ <button class="btn sm" type="button" data-show="${i+1}">Show on map</button></div>
+ <div class="rate"><div class="rrow"><span>${esc(CONFIG.host)}</span>${stars(st.id,"s")}</div><div class="rrow"><span>${esc(CONFIG.guest)}</span>${stars(st.id,"m")}</div>
+ <div class="rrow"><button type="button" class="fav${r.fav?" on":""}" data-fav="${st.id}" aria-pressed="${r.fav}">${r.fav?"♥ Our favourite":"♡ Mark as favourite"}</button></div>
+ <textarea class="note" data-note="${st.id}" rows="1" placeholder="A little note about this one…" aria-label="Notes for stop ${i+1}">${esc(r.note)}</textarea></div>
+ </div><div class="cart">${houseArt(i)}</div></div></article>`}
+function dessertCard(){const d=D();return `<div class="cbody"><div class="meta"><span class="t">${esc(d.arrive)}</span><span>${esc(d.hint)}</span></div>
+ <h3><small>Stop 07 · the sweet ending</small>Something sweet</h3>
+ <p class="addr">Wherever we feel like on the night.</p>
+ <div class="menu"><span>Bingsu?</span><span>Waffles?</span><span>Ice cream?</span><span>Something else?</span></div>
+ <details class="more" open><summary>Why we're going</summary><p>${esc(CONFIG.dessertDesc)}</p></details>
+ <div class="acts"><a class="btn solid sm" href="https://www.google.com/maps/search/dessert+open+now/" target="_blank" rel="noopener">Find dessert open nearby</a></div></div><div class="cart">${dessertArt}</div>`}
+function renderTimeline(){const st=CONFIG.start;
+ $("#timeline").innerHTML=`<article class="stop reveal" id="stop-start"><div class="num">${carIcon}</div><div class="card" id="card-start"><div class="cbody"><div class="meta"><span class="t">${esc(st.time)}</span><span>Departure</span></div><h3><small>Before the lights</small>${esc(st.title)}</h3><p class="addr">${esc(st.addr)}</p><details class="more"><summary>The plan</summary><p>${esc(st.desc)}</p></details><div class="acts"><a class="btn sm" href="${dir(st.addr)}" target="_blank" rel="noopener">Get directions</a><button class="btn sm" type="button" data-show="0">Show on map</button></div></div><div class="cart">${startArt}</div></div></article>`
+ +CONFIG.stops.map(stopCard).join("")
+ +`<article class="stop dessert reveal" id="stop-dessert"><div class="num">${cupIcon}</div><div class="card" id="card-dessert">${dessertCard()}</div></article>`;
+ $$("#timeline .reveal").forEach(el=>revIO.observe(el))}
+const revIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");revIO.unobserve(e.target)}}),{threshold:.08});
+renderTimeline();
+
+const tl=$("#timeline");
+tl.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.rate){const r=rt(t.dataset.rate);const v=+t.dataset.v;r[t.dataset.who]=r[t.dataset.who]===v?0:v;save();
+  t.parentElement.querySelectorAll("button").forEach(b=>{const k=+b.dataset.v;b.classList.toggle("on",k<=r[t.dataset.who]);b.setAttribute("aria-checked",k===r[t.dataset.who])});renderSum()}
+ else if(t.dataset.fav){const r=rt(t.dataset.fav);r.fav=!r.fav;save();t.classList.toggle("on",r.fav);t.setAttribute("aria-pressed",r.fav);t.textContent=r.fav?"♥ Our favourite":"♡ Mark as favourite";renderSum()}
+
+ else if(t.dataset.show!==undefined){focusStop(+t.dataset.show)}});
+tl.addEventListener("change",e=>{const t=e.target;if(t.dataset.visit){S.visited[t.dataset.visit]=t.checked;save();$("#card-"+t.dataset.visit).classList.toggle("done",t.checked);renderTracker(true);refreshMarkers()}});
+let nT;tl.addEventListener("input",e=>{const t=e.target;if(t.dataset.note){rt(t.dataset.note).note=t.value.slice(0,400);clearTimeout(nT);nT=setTimeout(()=>{save();renderSum()},400)}});
+
+/* ---------- tracker ---------- */
+const BC=["#E8C77B","#C8424F","#5FB58A","#F3E6C4","#E39A4C","#E8C77B"];
+$("#bulbs").innerHTML=CONFIG.stops.map((s,i)=>`<button type="button" class="bulb" style="--c:${BC[i]}" data-bulb="${s.id}" aria-label="Stop ${i+1}, ${esc(s.short)}"><span class="cap"></span><span class="glass"></span><small>${i+1}</small></button>`).join("");
+$("#bulbs").addEventListener("click",e=>{const b=e.target.closest("[data-bulb]");if(b){const el=document.getElementById("stop-"+b.dataset.bulb);el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});flash(b.dataset.bulb)}});
+let celebrated=false;
+function renderTracker(fromUser){const st=CONFIG.stops;const n=st.length;const done=st.filter(s=>S.visited[s.id]).length;
+ $("#tLine").textContent=`${done} of ${n} Christmas displays visited.`;$("#tVis").textContent=done;$("#tRem").textContent=n-done;
+ const pct=Math.round(done/n*100);$("#tPct").textContent=pct+"%";$("#tBar").style.width=pct+"%";
+ $$(".bulb").forEach(b=>b.classList.toggle("lit",!!S.visited[b.dataset.bulb]));
+ let last=-1;st.forEach((s,i)=>{if(S.visited[s.id])last=i});
+ $("#tCur").textContent=last<0?CONFIG.start.short:st[last].short;
+ const next=st.find(s=>!S.visited[s.id]);$("#tNext").textContent=next?next.title:"Something sweet";
+ let left=0;st.forEach(s=>{if(!S.visited[s.id])left+=s.drive+CONFIG.viewMins});
+ $("#tLeft").textContent=done===n?"Dessert time":"≈ "+fmtMin(left);
+ const all=done===n;$("#yay").classList.toggle("on",all);
+ if(all&&fromUser&&!celebrated){celebrated=true;burst()}if(!all)celebrated=false}
+renderTracker(false);
+
+function burst(){if(reduce)return;const c=$("#party"),x=c.getContext("2d");const r=c.getBoundingClientRect();c.width=r.width*devicePixelRatio;c.height=r.height*devicePixelRatio;x.scale(devicePixelRatio,devicePixelRatio);
+ const P=Array.from({length:120},()=>({x:r.width/2,y:r.height*.45,vx:(Math.random()-.5)*9,vy:-Math.random()*8-2,s:Math.random()*3+1.5,c:COLS[Math.floor(Math.random()*5)],l:1}));
+ let f=0;(function step(){x.clearRect(0,0,r.width,r.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.vx*=.99;p.l-=.008;x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.c;x.shadowColor=p.c;x.shadowBlur=8;x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fill()});if(++f<130)requestAnimationFrame(step);else x.clearRect(0,0,r.width,r.height)})()}
+
+/* ---------- ratings summary ---------- */
+function renderSum(){const st=CONFIG.stops;const best=k=>{let b=null;st.forEach((s,i)=>{const r=rt(s.id);const v=k(r);if(v>0&&(!b||v>b.v||(v===b.v&&r.fav&&!rt(b.s.id).fav)))b={s,i,v}});return b};
+ const sb=best(r=>r.s),mb=best(r=>r.m),cb=best(r=>r.s+r.m);
+ const cell=(lbl,b,max,cls)=>`<div class="sc ${cls||""}"><small>${lbl}</small><b>${b?esc(b.s.title):"Not rated yet"}</b><span>${b?`Stop ${b.i+1} · ${esc(b.s.short)} · ${b.v}/${max} ★`:"Rate the houses as we go"}${b&&rt(b.s.id).fav?" · ♥ favourite":""}</span></div>`;
+ $("#sum").innerHTML=cell(esc(CONFIG.host)+"'s favourite",sb,5)+cell(esc(CONFIG.guest)+"'s favourite",mb,5)+cell("Highest combined rating",cb,10,"top")}
+renderSum();
+
+/* ---------- playlist ---------- */
+$("#songs").innerHTML=CONFIG.songs.map(([t,a])=>`<li><a href="https://open.spotify.com/search/${encodeURIComponent(t+" "+a)}" target="_blank" rel="noopener"><span><b>${esc(t)}</b><small>${esc(a)}</small></span><span class="go">Play ↗</span></a></li>`).join("");
+const plIn=$("#plUrl"),plOpen=$("#plOpen");
+function setPl(){plIn.value=S.playlist||"";plOpen.hidden=!S.playlist;if(S.playlist)plOpen.href=S.playlist}
+setPl();
+$("#plSave").addEventListener("click",()=>{const v=plIn.value.trim();if(v&&!/^https:\/\//i.test(v)){toast("Paste a full link starting with https://");return}S.playlist=v;save();setPl();toast(v?"Playlist saved ✦":"Playlist link cleared")});
+
+/* ---------- checklist ---------- */
+$("#clist").innerHTML=CONFIG.bring.map((b,i)=>`<label><input type="checkbox" data-b="${i}" ${S.bring[i]?"checked":""}><span>${esc(b)}</span></label>`).join("");
+function cprog(){const n=CONFIG.bring.filter((b,i)=>S.bring[i]).length;$("#cprog").textContent=n===CONFIG.bring.length?"All packed. Let's go ✦":`${n} of ${CONFIG.bring.length} ready`}
+cprog();$("#clist").addEventListener("change",e=>{S.bring[e.target.dataset.b]=e.target.checked;save();cprog()});
+
+/* ---------- memories ---------- */
+const pk=i=>"cuts-photo-"+i;
+function renderPol(){$("#pol").innerHTML=CONFIG.photos.map((p,i)=>{let src=null;try{src=localStorage.getItem(pk(i))}catch(e){}
+ return `<figure class="pc reveal in" style="--r:${[-3,2,-1.5][i]}deg;margin:0"><div class="ph">${src?`<img src="${src}" alt="${esc(p)}">`:`<div class="add"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>Add a photo</div>`}<input type="file" accept="image/*" data-ph="${i}" aria-label="Add photo: ${esc(p)}"></div><p>${esc(p)}</p><div class="row">${src?`<button type="button" data-rm="${i}">Remove photo</button>`:""}</div></figure>`}).join("")}
+renderPol();
+$("#pol").addEventListener("change",e=>{const i=e.target.dataset.ph;const f=e.target.files&&e.target.files[0];if(i===undefined||!f)return;
+ if(!/^image\//.test(f.type)){toast("That file isn't an image");return}
+ const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const M=900;const k=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  let q=.78,d=c.toDataURL("image/jpeg",q);while(d.length>650000&&q>.4){q-=.12;d=c.toDataURL("image/jpeg",q)}
+  try{localStorage.setItem(pk(i),d);toast("Photo saved on this device ✦")}catch(err){toast("Storage is full — remove a photo and try again")}renderPol()};im.onerror=()=>toast("Couldn't read that photo — try a JPG or PNG");im.src=rd.result};rd.readAsDataURL(f)});
+$("#pol").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){try{localStorage.removeItem(pk(b.dataset.rm))}catch(err){}renderPol()}});
+
+/* ---------- reset ---------- */
+let armT;$("#resetBtn").addEventListener("click",e=>{const b=e.currentTarget;if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Tap again to erase everything";armT=setTimeout(()=>{b.classList.remove("arm");b.textContent="Reset saved progress"},3500);return}
+ clearTimeout(armT);try{localStorage.removeItem(KEY);CONFIG.photos.forEach((p,i)=>localStorage.removeItem(pk(i)))}catch(err){}
+ const m=S.mode;S={visited:{},ratings:{},bring:{},mode:m,playlist:""};save();renderTimeline();renderTracker(false);renderSum();setPl();renderPol();cprog();
+ $$("#clist input").forEach(c=>c.checked=false);updateMapDessert();refreshMarkers();b.classList.remove("arm");b.textContent="Reset saved progress";toast("Fresh start ✦")});
+
+/* ---------- map ---------- */
+let map,markers=[],routeLayers=[],legLines=LEGS.slice(0,6),tileLayer,tileErrs=0,curSel="all";
+const allPts=()=>[CONFIG.start,...CONFIG.stops];
+function gmapsAll(){const a=allPts().map(p=>p.addr);return "https://www.google.com/maps/dir/"+a.map(x=>encodeURIComponent(x).replace(/%20/g,"+")).join("/")+"/"}
+function setGm(){$("#gmapsAll").href=gmapsAll()}
+setGm();
+function legSel(){const P=allPts();let o=`<option value="all">Full route · all stops</option>`;for(let i=0;i<6;i++){const a=i===0?"Home":P[i].short,b=P[i+1].short;o+=`<option value="${i}">Leg ${i+1} · ${esc(a)} → ${esc(b)}</option>`}$("#legSel").innerHTML=o;$("#legSel").value=curSel}
+legSel();
+const geo=i=>legLines[i];
+function mstat(t){const m=$("#mstat");if(!t){m.hidden=true;return}m.hidden=false;m.textContent=t}
+function popupHtml(i){const p=allPts()[i];const when=i===0?"Leave "+p.time:"Around "+p.time;
+ return `<b>${esc(p.title)}</b>${esc(p.addr)}<br><span style="opacity:.75">${esc(when)}${i>0?" · stop "+i:""}</span><br><span style="opacity:.85">${esc(p.desc.slice(0,140))}${p.desc.length>140?"…":""}</span><br><a href="${dir(p.addr)}" target="_blank" rel="noopener">Directions ↗</a> &nbsp; <a href="#" data-goto="${i}">See card</a>`}
+function icon(i){if(i===0)return L.divIcon({className:"",html:`<div class="mk big">${carIcon}</div>`,iconSize:[42,42],iconAnchor:[21,21],popupAnchor:[0,-20]});
+ return L.divIcon({className:"",html:`<div class="mk${S.visited[CONFIG.stops[i-1].id]?" done":""}">${i}</div>`,iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-16]})}
+function refreshMarkers(){if(!map)return;markers.forEach((m,i)=>m.setIcon(icon(i)))}
+const cardId=i=>i===0?"start":CONFIG.stops[i-1].id;
+function flash(id){$$(".card.hl").forEach(c=>c.classList.remove("hl"));const c=$("#card-"+id);if(c){c.classList.add("hl");setTimeout(()=>c.classList.remove("hl"),4500)}}
+function drawRoute(){if(!map)return;routeLayers.forEach(l=>map.removeLayer(l));routeLayers=[];
+ for(let i=0;i<6;i++){const on=curSel==="all"||+curSel===i;const g=geo(i);
+  routeLayers.push(L.polyline(g,{color:"#E8C77B",weight:on?12:6,opacity:on?.22:.08,interactive:false}).addTo(map));
+  routeLayers.push(L.polyline(g,{color:on?"#F3D98F":"#8A7A55",weight:on?4:2.5,opacity:on?1:.45,className:on?"glowline":"",dashArray:on?null:"4 8"}).addTo(map))}}
+function fitSel(){if(!map)return;const pad={padding:[36,36]};if(curSel==="all"){map.fitBounds(L.latLngBounds(allPts().map(p=>p.ll)),pad)}else{map.fitBounds(L.latLngBounds(geo(+curSel)),pad)}}
+function updateMapDessert(){}
+function focusStop(i){document.getElementById("route").scrollIntoView({behavior:reduce?"auto":"smooth"});if(!map)return;setTimeout(()=>{map.flyTo(allPts()[i].ll,16,{duration:reduce?0:1.2});markers[i].openPopup();flash(cardId(i))},reduce?0:600)}
+const STY={night:["https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",'&copy; OpenStreetMap contributors &copy; CARTO'],streets:["https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",'&copy; OpenStreetMap contributors'],soft:["https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",'&copy; OpenStreetMap contributors &copy; CARTO']};
+function setTiles(){if(!map)return;const k=$("#styleSel").value;if(tileLayer)map.removeLayer(tileLayer);tileErrs=0;$("#map").classList.remove("notiles");
+ tileLayer=L.tileLayer(STY[k][0],{attribution:STY[k][1],maxZoom:19,subdomains:k==="streets"?"abc":"abcd"}).addTo(map);
+ tileLayer.on("tileerror",()=>{if(++tileErrs===3){$("#map").classList.add("notiles");mstat("Street tiles can't load here, so the route is drawn on a plain night canvas. Directions links still work.")}});
+ tileLayer.on("load",()=>{if(!tileErrs)mstat("")})}
+window._setTiles=()=>{};
+function initMap(){if(typeof L==="undefined"){$("#map").innerHTML='<div class="mfail">The map couldn\'t load right now. Every stop above still has a Get directions button, and the Google Maps link below opens the full route.</div>';return}
+ map=L.map("map",{scrollWheelZoom:false,zoomControl:true,attributionControl:true});
+ setTiles();
+ markers=allPts().map((p,i)=>{const m=L.marker(p.ll,{icon:icon(i),title:i===0?"Departure":p.title,keyboard:true,zIndexOffset:i===0?500:0}).addTo(map);m.bindPopup(popupHtml(i),{maxWidth:260});m.on("click",()=>flash(cardId(i)));return m});
+ drawRoute();fitSel();
+ map.on("popupopen",e=>{const a=e.popup.getElement().querySelector("[data-goto]");if(a)a.addEventListener("click",ev=>{ev.preventDefault();const id=cardId(+a.dataset.goto);document.getElementById("stop-"+id).scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});flash(id)})});
+ map.on("focus",()=>map.scrollWheelZoom.enable());map.on("blur",()=>map.scrollWheelZoom.disable());
+ $("#legSel").addEventListener("change",e=>{curSel=e.target.value;drawRoute();fitSel()});
+ $("#styleSel").addEventListener("change",setTiles);
+ $("#recenter").addEventListener("click",()=>{curSel="all";$("#legSel").value="all";drawRoute();fitSel()});
+ new ResizeObserver(()=>map.invalidateSize()).observe($("#map"));
+ liveRoute()}
+/* Upgrade to full-detail road lines from OSRM when the network allows it (it can't inside some previews). */
+async function liveRoute(){const P=allPts().map(p=>p.ll);const pairs=[];for(let i=0;i<6;i++)pairs.push([P[i],P[i+1]]);
+ try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);
+  const res=await Promise.all(pairs.map(([a,b])=>fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`,{signal:ctl.signal}).then(r=>r.json())));
+  clearTimeout(to);if(res.every(r=>r.code==="Ok")){legLines=res.map(r=>r.routes[0].geometry.coordinates.map(([x,y])=>[y,x]));drawRoute()}}catch(e){/* keep the built-in road lines */}}
+const mapIO=new IntersectionObserver(es=>{if(es[0].isIntersecting){mapIO.disconnect();initMap()}},{rootMargin:"400px"});
+mapIO.observe($("#map"));
+
+/* ---------- reveal + counters ---------- */
+$$(".reveal").forEach(el=>revIO.observe(el));
+const cIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cIO.unobserve(e.target);const el=e.target,n=+el.dataset.count;if(reduce||n<3)return;let t0=null;(function f(t){t0=t0||t;const u=Math.min(1,(t-t0)/1400);el.textContent=Math.round(n*(1-Math.pow(1-u,3)));if(u<1)requestAnimationFrame(f)})(performance.now())}),{threshold:.6});
+$$("[data-count]").forEach(el=>cIO.observe(el));
+
+/* ---------- closing sky ---------- */
+(function(){const s=$("#closeSky");let h="";let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<90;i++){const x=(R()*100).toFixed(2),y=(R()*85).toFixed(2),r=((i*7)%3)*.4+.6;h+=`<circle cx="${x}%" cy="${y}%" r="${r}" fill="#F8F1E5" opacity="${.3+((i*11)%7)/10}" class="${i%4?"":"tw"}" style="animation-delay:${(i%8)*.35}s"/>`}
+ for(let i=0;i<24;i++){const c=COLS[i%5];h+=`<circle cx="${(i+.5)*100/24}%" cy="${96-Math.sin(i/23*Math.PI)*6}%" r="4" fill="${c}" class="tw" style="animation-delay:${(i*.27)%2.6}s;filter:drop-shadow(0 0 6px ${c})"/>`}s.innerHTML=h})();
+
+/* ---------- snow / gold particles ---------- */
+(function(){if(reduce)return;const c=$("#snow"),x=c.getContext("2d");let W,H,F;
+ function size(){W=c.width=innerWidth;H=c.height=innerHeight;const n=Math.min(70,Math.round(W/16));F=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.6,s:Math.random()*.5+.25,d:Math.random()*Math.PI*2,g:Math.random()<.35}))}
+ size();addEventListener("resize",size);let vis=true;document.addEventListener("visibilitychange",()=>{vis=!document.hidden;if(vis)requestAnimationFrame(loop)});
+ function loop(){if(!vis)return;x.clearRect(0,0,W,H);const light=S.mode==="light";F.forEach(f=>{f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.35;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}
+  x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fillStyle=f.g?(light?"rgba(154,111,30,.55)":"rgba(232,199,123,.75)"):(light?"rgba(120,130,150,.35)":"rgba(248,241,229,.7)");x.fill()});requestAnimationFrame(loop)}
+ requestAnimationFrame(loop)})();
+}
+</script>
+</body>
+</html>
